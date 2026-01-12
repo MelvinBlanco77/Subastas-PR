@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subastas Baterías PR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50">
+    <div class="max-w-md mx-auto min-h-screen pb-10">
+        <header class="bg-indigo-600 p-6 text-white rounded-b-3xl shadow-lg mb-6">
+            <h1 class="text-2xl font-bold">🔋 Baterías PR</h1>
+            <p class="text-indigo-100 text-sm">Subastas de litio en tiempo real</p>
+        </header>
+
+        <div id="lista-subastas" class="space-y-4 px-4">
+            <div class="text-center text-gray-400 py-10">Buscando en municipios...</div>
+        </div>
+    </div>
+
+    <script>
+        const FIREBASE_URL = https://console.firebase.google.com/u/0/project/subastas-pr/database/subastas-pr-default-rtdb/rules/subastas.json
+        async function cargarDatos() {
+            const contenedor = document.getElementById('lista-subastas');
+            try {
+                const res = await fetch(FIREBASE_URL);
+                const datos = await res.json();
+                
+                contenedor.innerHTML = ''; // Limpiar cargando
+
+                if(!datos) {
+                    contenedor.innerHTML = '<p class="text-center">No hay subastas activas hoy.</p>';
+                    return;
+                }
+
+                datos.forEach(item => {
+                    contenedor.innerHTML += `
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                            <span class="text-xs font-bold text-indigo-500 uppercase">${item.municipio}</span>
+                            <h3 class="text-gray-800 font-semibold mt-1 mb-3">${item.titulo}</h3>
+                            <a href="${item.link}" target="_blank" class="text-sm font-medium text-white bg-indigo-600 px-4 py-2 rounded-xl inline-block">Ver detalles</a>
+                        </div>
+                    `;
+                });
+            } catch (e) {
+                contenedor.innerHTML = '<p class="text-red-500">Error al conectar con la base de datos.</p>';
+            }
+        }
+
+        cargarDatos();
+    </script>
+</body>
+</html>
